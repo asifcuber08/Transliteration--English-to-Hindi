@@ -134,9 +134,9 @@ export default function Home() {
               💡 How to use:
             </h3>
             <ul className="space-y-2 text-gray-600">
-              <li>• Type English words using Roman script (like "namaste")</li>
+              <li>• Type English words using Roman script (like &quot;namaste&quot;)</li>
               <li>• Watch it convert to Hindi script in real-time</li>
-              <li>• Click "Save Post" to store it in the database</li>
+              <li>• Click &quot;Save Post&quot; to store it in the database</li>
               <li>• View, edit, or delete your posts anytime</li>
             </ul>
           </div>
