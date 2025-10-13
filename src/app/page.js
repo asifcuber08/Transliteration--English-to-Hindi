@@ -96,7 +96,7 @@ export default function Home() {
                 className="w-full h-32 p-4 border-2 text-gray-800 border-gray-300 rounded-lg focus:border-indigo-500 focus:outline-none text-lg resize-none"
               />
               <p className="text-sm text-gray-500 mt-2">
-                Try typing: "namaste", "kya hal hai", "mujhe khana chahiye"
+                Try typing: &quot;namaste&quot;, &quot;kya hal hai&quot;, &quot;mujhe khana chahiye&quot;
               </p>
             </div>
 
