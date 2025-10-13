@@ -266,8 +266,9 @@ export default function PostsPage() {
                         </label>
                         <textarea
                           value={editEnglish}
+                          spellCheck='false'
                           onChange={(e) => handleEditChange(e.target.value)}
-                          className="w-full h-24 p-3 border-2 border-indigo-300 rounded-lg focus:border-indigo-500 focus:outline-none resize-none"
+                          className="w-full h-24 p-3 text-gray-800 border-2 border-indigo-300 rounded-lg focus:border-indigo-500 focus:outline-none resize-none"
                         />
                       </div>
                       <div className="mb-4">
@@ -275,7 +276,7 @@ export default function PostsPage() {
                           Hindi Text (Auto-updated)
                         </label>
                         <div className="w-full h-24 p-3 bg-indigo-50 border-2 border-indigo-200 rounded-lg overflow-y-auto">
-                          <p className="text-xl" style={{ fontFamily: 'Noto Sans Devanagari, sans-serif' }}>
+                          <p className="text-xl text-gray-800" style={{ fontFamily: 'Noto Sans Devanagari, sans-serif' }}>
                             {editHindi}
                           </p>
                         </div>
