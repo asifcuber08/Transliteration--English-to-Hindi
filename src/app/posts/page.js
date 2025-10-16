@@ -3,11 +3,13 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { transliterate } from '@/lib/transliterate';
+import HindiKeyboard from '../components/HindiKeyboard';
 
 export default function PostsPage() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState(null);
+  const [editMode, setEditMode] = useState('english'); // 'english' or 'hindi'
   const [editEnglish, setEditEnglish] = useState('');
   const [editHindi, setEditHindi] = useState('');
   const [message, setMessage] = useState('');
@@ -58,17 +60,36 @@ export default function PostsPage() {
     setEditingId(post._id);
     setEditEnglish(post.englishText);
     setEditHindi(post.hindiText);
+    setEditMode('english');
   };
 
   const cancelEdit = () => {
     setEditingId(null);
     setEditEnglish('');
     setEditHindi('');
+    setEditMode('english');
   };
 
-  const handleEditChange = (text) => {
+  const handleEditEnglishChange = (text) => {
     setEditEnglish(text);
     setEditHindi(transliterate(text));
+  };
+
+  const handleEditHindiChange = (text) => {
+    setEditHindi(text);
+    // Don't change English text when editing Hindi
+  };
+
+  const handleHindiKeyPress = (key) => {
+    setEditHindi(editHindi + key);
+  };
+
+  const handleHindiBackspace = () => {
+    setEditHindi(editHindi.slice(0, -1));
+  };
+
+  const handleHindiSpace = () => {
+    setEditHindi(editHindi + ' ');
   };
 
   const handleUpdate = async (id) => {
@@ -92,6 +113,7 @@ export default function PostsPage() {
           )
         );
         setEditingId(null);
+        setEditMode('english');
         setMessage('Post updated successfully!');
         setTimeout(() => setMessage(''), 3000);
       }
@@ -203,8 +225,8 @@ export default function PostsPage() {
                 </label>
                 <textarea
                   value={newEnglish}
-                  spellCheck="false" 
                   onChange={(e) => handleNewInputChange(e.target.value)}
+                  spellCheck="false"
                   placeholder="Type in English..."
                   className="w-full h-24 p-3 border-2 text-gray-800 border-gray-300 rounded-lg focus:border-green-500 focus:outline-none resize-none"
                 />
@@ -215,7 +237,7 @@ export default function PostsPage() {
                 </label>
                 <div className="w-full h-24 p-3 bg-gray-50 border-2 border-gray-200 rounded-lg overflow-y-auto">
                   <p className="text-xl text-gray-800" style={{ fontFamily: 'Noto Sans Devanagari, sans-serif' }}>
-                    {newHindi || 'Hindi text will appear here...'}  
+                    {newHindi || 'Hindi text will appear here...'}
                   </p>
                 </div>
               </div>
@@ -260,28 +282,89 @@ export default function PostsPage() {
                   {editingId === post._id ? (
                     // Edit Mode
                     <div>
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Edit English Text
-                        </label>
-                        <textarea
-                          value={editEnglish}
-                          spellCheck='false'
-                          onChange={(e) => handleEditChange(e.target.value)}
-                          className="w-full h-24 p-3 text-gray-800 border-2 border-indigo-300 rounded-lg focus:border-indigo-500 focus:outline-none resize-none"
-                        />
+                      {/* Edit Mode Tabs */}
+                      <div className="flex gap-2 mb-4">
+                        <button
+                          onClick={() => setEditMode('english')}
+                          className={`flex-1 py-2 px-4 rounded-lg font-semibold transition duration-200 ${
+                            editMode === 'english'
+                              ? 'bg-indigo-600 text-white'
+                              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                          }`}
+                        >
+                          📝 Edit
+                        </button>
+                        <button
+                          onClick={() => setEditMode('hindi')}
+                          className={`flex-1 py-2 px-4 rounded-lg font-semibold transition duration-200 ${
+                            editMode === 'hindi'
+                              ? 'bg-indigo-600 text-white'
+                              : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                          }`}
+                        >
+                          🔤 Edit Only Hindi
+                        </button>
                       </div>
-                      <div className="mb-4">
-                        <label className="block text-sm font-medium text-gray-700 mb-2">
-                          Hindi Text (Auto-updated)
-                        </label>
-                        <div className="w-full h-24 p-3 bg-indigo-50 border-2 border-indigo-200 rounded-lg overflow-y-auto">
-                          <p className="text-xl text-gray-800" style={{ fontFamily: 'Noto Sans Devanagari, sans-serif' }}>
-                            {editHindi}
-                          </p>
+
+                      {editMode === 'english' ? (
+                        // English Edit Mode
+                        <div>
+                          <div className="mb-4">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              Edit English Text
+                            </label>
+                            <textarea
+                              value={editEnglish}
+                              onChange={(e) => handleEditEnglishChange(e.target.value)}
+                              spellCheck="false"
+                              className="w-full h-24 p-3 border-2 text-gray-800 border-indigo-300 rounded-lg focus:border-indigo-500 focus:outline-none resize-none"
+                            />
+                          </div>
+                          <div className="mb-4">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              Hindi Text (Auto-updated)
+                            </label>
+                            <div className="w-full h-24 p-3 bg-indigo-50 border-2 border-indigo-200 rounded-lg overflow-y-auto">
+                              <p className="text-xl text-gray-800" style={{ fontFamily: 'Noto Sans Devanagari, sans-serif' }}>
+                                {editHindi}
+                              </p>
+                            </div>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex gap-3">
+                      ) : (
+                        // Hindi Edit Mode
+                        <div>
+                          <div className="mb-4">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              English Text (Read-only)
+                            </label>
+                            <div className="w-full p-3 bg-gray-100 border-2 border-gray-300 rounded-lg">
+                              <p className="text-gray-600">{editEnglish}</p>
+                            </div>
+                          </div>
+                          <div className="mb-4">
+                            <label className="block text-sm font-medium text-gray-700 mb-2">
+                              Edit Hindi Text Manually
+                            </label>
+                            <textarea
+                              value={editHindi}
+                              onChange={(e) => handleEditHindiChange(e.target.value)}
+                              spellCheck="false"
+                              className="w-full h-32 p-3 border-2 text-gray-800 border-indigo-300 rounded-lg focus:border-indigo-500 focus:outline-none resize-none text-xl"
+                              style={{ fontFamily: 'Noto Sans Devanagari, sans-serif' }}
+                            />
+                          </div>
+                          
+                          {/* Hindi Keyboard */}
+                          <HindiKeyboard
+                            onKeyPress={handleHindiKeyPress}
+                            onBackspace={handleHindiBackspace}
+                            onSpace={handleHindiSpace}
+                          />
+                        </div>
+                      )}
+
+                      <div className="flex gap-3 mt-4">
                         <button
                           onClick={() => handleUpdate(post._id)}
                           className="flex-1 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 px-4 rounded-lg transition duration-200"
