@@ -11,7 +11,7 @@
   "dependencies": {
     "google-translate-api-x": "^10.7.2",
     "mongoose": "^8.19.1",
-    "next": "14.2.33",
+    "next": "14.2.35",
     "react": "^18",
     "react-dom": "^18"
   },
